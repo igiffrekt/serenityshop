@@ -1,0 +1,118 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  description     String
+  price           Int // Price in cents
+  stripePriceId   String?
+  stripeProductId String?
+  images          ProductImage[]
+  category        Category       @relation(fields: [categoryId], references: [id])
+  categoryId      String
+  featured        Boolean        @default(false)
+  active          Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([active, featured])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  @@index([productId])
+}
+
+model CustomOrder {
+  id          String                 @id @default(cuid())
+  name        String
+  email       String
+  phone       String?
+  productType CustomOrderProductType
+  description String
+  status      CustomOrderStatus      @default(PENDING)
+  images      CustomOrderImage[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@index([email])
+}
+
+model CustomOrderImage {
+  id            String      @id @default(cuid())
+  url           String
+  originalName  String
+  customOrder   CustomOrder @relation(fields: [customOrderId], references: [id], onDelete: Cascade)
+  customOrderId String
+
+  @@index([customOrderId])
+}
+
+model Order {
+  id                      String      @id @default(cuid())
+  stripeCheckoutSessionId String      @unique
+  stripePaymentIntentId   String?
+  email                   String
+  status                  OrderStatus @default(PENDING)
+  total                   Int // Total in cents
+  items                   OrderItem[]
+  createdAt               DateTime    @default(now())
+  updatedAt               DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   String
+  productId String
+  name      String
+  price     Int // Price in cents at time of purchase
+  quantity  Int
+
+  @@index([orderId])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  CANCELLED
+}
+
+enum CustomOrderProductType {
+  STATUE
+  KEYCHAIN
+  LAMP
+}
+
+enum CustomOrderStatus {
+  PENDING
+  REVIEWED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
