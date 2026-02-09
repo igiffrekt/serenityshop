@@ -46,6 +46,13 @@ export function CustomOrderForm() {
       if (data.phone) formData.append("phone", data.phone);
       formData.append("productType", data.productType);
       formData.append("description", data.description);
+      // Honeypot field — should always be empty for real users
+      const honeypotEl = document.querySelector<HTMLInputElement>(
+        'input[name="website"]',
+      );
+      if (honeypotEl?.value) {
+        formData.append("website", honeypotEl.value);
+      }
       files.forEach((file) => formData.append("images", file));
 
       const res = await fetch("/api/custom-orders", {
@@ -165,6 +172,21 @@ export function CustomOrderForm() {
         })}
         error={errors.description?.message}
       />
+
+      {/* Honeypot field — visually hidden, catches bots that auto-fill all fields */}
+      <div
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", top: "-9999px" }}
+      >
+        <label htmlFor="website">Website</label>
+        <input
+          type="text"
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
 
       <ImageUploader files={files} onChange={setFiles} />
 
