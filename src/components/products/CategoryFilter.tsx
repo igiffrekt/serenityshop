@@ -24,15 +24,15 @@ export function CategoryFilter({ categories }: CategoryFilterProps) {
   }
 
   return (
-    <div className="flex flex-wrap gap-3" role="group" aria-label="Filter by category">
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
       <button
         onClick={() => handleFilter("")}
         className={cn(
-          "rounded-full px-5 py-2 text-sm font-medium tracking-wider transition-colors duration-200",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
+          "rounded-full px-4 py-1.5 text-[13px] font-medium tracking-wide transition-all duration-300 border",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2",
           !active
-            ? "bg-mint text-text-on-mint"
-            : "border border-muted-gold text-text-secondary hover:border-sage hover:text-text-primary",
+            ? "bg-mint/80 text-text-on-mint border-mint shadow-md shadow-mint/20 backdrop-blur-sm"
+            : "bg-white/60 text-text-secondary border-white/50 hover:bg-white/80 hover:shadow-sm backdrop-blur-sm",
         )}
       >
         All
@@ -42,11 +42,11 @@ export function CategoryFilter({ categories }: CategoryFilterProps) {
           key={cat.id}
           onClick={() => handleFilter(cat.slug)}
           className={cn(
-            "rounded-full px-5 py-2 text-sm font-medium tracking-wider transition-colors duration-200",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
+            "rounded-full px-4 py-1.5 text-[13px] font-medium tracking-wide transition-all duration-300 border",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2",
             active === cat.slug
-              ? "bg-mint text-text-on-mint"
-              : "border border-muted-gold text-text-secondary hover:border-sage hover:text-text-primary",
+              ? "bg-mint/80 text-text-on-mint border-mint shadow-md shadow-mint/20 backdrop-blur-sm"
+              : "bg-white/60 text-text-secondary border-white/50 hover:bg-white/80 hover:shadow-sm backdrop-blur-sm",
           )}
         >
           {cat.name}

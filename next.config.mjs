@@ -2,6 +2,13 @@
 const nextConfig = {
   images: {
     formats: ["image/webp"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        pathname: "/photos/**",
+      },
+    ],
   },
   experimental: {
     serverComponentsExternalPackages: ["sharp"],
@@ -9,7 +16,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/((?!_next/static|_next/image|favicon.ico).*)",
         headers: [
           {
             key: "Content-Security-Policy",
@@ -17,7 +24,7 @@ const nextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://*.stripe.com",
+              "img-src 'self' data: blob: https://*.stripe.com https://images.pexels.com",
               "frame-src https://js.stripe.com https://hooks.stripe.com",
               "connect-src 'self' https://api.stripe.com",
               "font-src 'self' https://fonts.gstatic.com",

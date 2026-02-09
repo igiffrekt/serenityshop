@@ -10,27 +10,36 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="py-16 md:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-medium tracking-brand text-text-primary sm:text-3xl">
-          Our Collection
-        </h2>
-        <p className="mt-3 text-text-secondary">
-          Explore our handcrafted pet-themed keepsakes.
+    <section className="bg-white py-14 md:py-20">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        {/* Section title */}
+        <p className="text-overline font-medium uppercase text-text-muted">
+          Featured Collection
         </p>
+        <h2 className="mt-2 text-[clamp(1.25rem,2.5vw,1.75rem)] font-semibold tracking-tight text-text-primary">
+          Best Sellers
+        </h2>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        {/* Product grid */}
+        <div className="mt-8 grid gap-x-4 gap-y-10 grid-cols-2 md:grid-cols-3">
+          {products.slice(0, 4).map((product, index) => (
+            <div
+              key={product.id}
+              className="animate-slide-up motion-reduce:animate-none"
+              style={{ animationDelay: `${index * 80}ms` }}
+            >
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
 
         <div className="mt-10 text-center">
           <Link
             href="/products"
-            className="text-sm font-medium tracking-wider text-text-secondary underline decoration-sage underline-offset-4 hover:text-text-primary transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"
           >
             View All Products
+            <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
       </div>

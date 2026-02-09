@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { createCustomOrderSchema } from "@/lib/validation";
 import { processImages } from "@/lib/image-processing";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const DEDUP_WINDOW_MS = 60_000; // 60 seconds
 
@@ -24,7 +25,28 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    // Rate limit: 3 requests per hour per IP
+    const ip = getClientIp(request);
+    const { allowed, retryAfterSeconds } = rateLimit(
+      `custom-orders:${ip}`,
+      3,
+      60 * 60 * 1000,
+    );
+    if (!allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+      );
+    }
+
     const formData = await request.formData();
+
+    // Honeypot check — bots fill the hidden "website" field
+    const honeypot = formData.get("website");
+    if (honeypot) {
+      // Silently return a fake success so bots don't know they were caught
+      return NextResponse.json({ id: "ok" }, { status: 201 });
+    }
 
     const parsed = createCustomOrderSchema.safeParse({
       name: formData.get("name"),

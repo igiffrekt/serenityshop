@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingBag, Check } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Check } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import type { Product } from "@/lib/types";
 
@@ -30,23 +29,19 @@ export function AddToCartButton({ product }: AddToCartButtonProps) {
   }
 
   return (
-    <Button
+    <button
       onClick={handleAdd}
-      size="lg"
-      className="w-full"
       disabled={!product.active}
+      className="w-full rounded-full bg-gradient-to-r from-mint to-sage py-3.5 text-[15px] font-medium tracking-wide text-text-on-mint shadow-lg shadow-mint/25 transition-all duration-200 hover:shadow-xl hover:shadow-sage/30 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2"
     >
       {added ? (
-        <>
-          <Check size={18} aria-hidden="true" />
-          Added
-        </>
+        <span className="inline-flex items-center gap-2">
+          <Check size={16} aria-hidden="true" />
+          Added to Cart
+        </span>
       ) : (
-        <>
-          <ShoppingBag size={18} aria-hidden="true" />
-          Add to Cart
-        </>
+        "Add to Cart"
       )}
-    </Button>
+    </button>
   );
 }

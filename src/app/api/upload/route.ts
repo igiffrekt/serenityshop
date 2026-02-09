@@ -5,10 +5,25 @@ export const maxDuration = 60;
 import { NextResponse } from "next/server";
 import { requireAdminAuth } from "@/lib/admin-auth";
 import { processImages } from "@/lib/image-processing";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const authError = requireAdminAuth(request);
   if (authError) return authError;
+
+  // Rate limit: 20 requests per hour per IP
+  const ip = getClientIp(request);
+  const { allowed, retryAfterSeconds } = rateLimit(
+    `upload:${ip}`,
+    20,
+    60 * 60 * 1000,
+  );
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } },
+    );
+  }
 
   try {
     const formData = await request.formData();
